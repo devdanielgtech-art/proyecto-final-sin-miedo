@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Círculos de Apoyo - Sin Miedo{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-lg border-0">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0"><i class="fas fa-users me-2"></i>Círculos de Apoyo</h4>
+                <a href="{{ url_for('circulos.crear') }}" class="btn btn-light">
+                    <i class="fas fa-plus me-1"></i>Crear Círculo
+                </a>
+            </div>
+            <div class="card-body">
+                <!-- Unirse a círculo -->
+                <div class="card mb-4 border-primary">
+                    <div class="card-body bg-light">
+                        <h6><i class="fas fa-qrcode me-2 text-primary"></i>Unirse a un Círculo</h6>
+                        <p class="text-muted small">Ingresa el código que te compartió alguien</p>
+                        <form method="POST" action="{{ url_for('circulos.unirse') }}" class="row g-2">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <div class="col-md-8">
+                                <input type="text" class="form-control" name="codigo_acceso" 
+                                       placeholder="Ej: CP-ABC123" required>
+                            </div>
+                            <div class="col-md-4">
+                                <button type="submit" class="btn btn-success w-100">
+                                    <i class="fas fa-user-plus me-1"></i>Unirse
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <h5 class="mb-3"><i class="fas fa-users me-2"></i>Mis Círculos</h5>
+                
+                {% if mis_circulos %}
+                    <div class="row">
+                        {% for mc in mis_circulos %}
+                        <div class="col-md-4 mb-3">
+                            <div class="card h-100 card-hover">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <h5 class="card-title">{{ mc.circulo.nombre }}</h5>
+                                        <span class="badge bg-{{ 'success' if mc.rol == 'coordinador' else 'info' }}">
+                                            {{ mc.rol }}
+                                        </span>
+                                    </div>
+                                    <p class="card-text small text-muted">{{ mc.circulo.descripcion or 'Sin descripción' }}</p>
+                                    <hr>
+                                    <div class="row small">
+                                        <div class="col-6">
+                                            <strong>Zona:</strong><br>
+                                            {{ mc.circulo.zona or 'No especificada' }}
+                                        </div>
+                                        <div class="col-6">
+                                            <strong>Código:</strong><br>
+                                            <code class="bg-light p-1">{{ mc.circulo.codigo_acceso }}</code>
+                                        </div>
+                                    </div>
+                                    <hr>
+                                    <div class="row small">
+                                        <div class="col-6">
+                                            <strong>Confianza:</strong>
+                                            <span class="badge bg-{{ 'success' if mc.circulo.nivel_confianza == 'alto' else 'warning' if mc.circulo.nivel_confianza == 'medio' else 'info' }}">
+                                                {{ mc.circulo.nivel_confianza|upper }}
+                                            </span>
+                                        </div>
+                                        <div class="col-6">
+                                            <strong>Miembros:</strong>
+                                            <span class="badge bg-secondary">{{ mc.circulo.miembros|selectattr('activo')|list|length }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-footer bg-transparent">
+                                    <div class="btn-group w-100">
+                                        <a href="{{ url_for('circulos.detalle', id=mc.circulo.id) }}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye me-1"></i>Ver
+                                        </a>
+                                        <a href="{{ url_for('circulos.compartir', id=mc.circulo.id) }}" class="btn btn-sm btn-outline-success">
+                                            <i class="fas fa-share-alt me-1"></i>Compartir
+                                        </a>
+                                        <a href="{{ url_for('circulos.salir', id=mc.circulo.id) }}" class="btn btn-sm btn-outline-danger"
+                                           onclick="return confirm('¿Seguro que quieres salir del círculo?')">
+                                            <i class="fas fa-sign-out-alt me-1"></i>Salir
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-users text-muted fa-4x mb-3"></i>
+                        <h5>No estás en ningún círculo de apoyo</h5>
+                        <p class="text-muted">Crea tu propio círculo o únete a uno existente</p>
+                        <div class="d-flex gap-2 justify-content-center">
+                            <a href="{{ url_for('circulos.crear') }}" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>Crear Círculo
+                            </a>
+                            <button class="btn btn-success" onclick="document.querySelector('input[name=codigo_acceso]').focus();">
+                                <i class="fas fa-qrcode me-2"></i>Unirse con Código
+                            </button>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-focus en el input de código si viene de un enlace
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('unirse')) {
+        document.querySelector('input[name=codigo_acceso]').focus();
+    }
+});
+</script>
+{% endblock %}

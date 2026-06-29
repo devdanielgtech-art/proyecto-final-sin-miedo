@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Mapa Comunitario - Sin Miedo{% endblock %}
+
+{% block content %}
+<div class="card shadow-lg border-0">
+    <div class="card-header bg-success text-white">
+        <h4 class="mb-0"><i class="fas fa-map me-2"></i>Mapa Comunitario</h4>
+        <small>Recursos de ayuda y puntos de apoyo en El Alto</small>
+    </div>
+    <div class="card-body">
+        <div id="map" style="height: 500px; border-radius: 10px;"></div>
+        <div class="row mt-3">
+            <div class="col-md-6">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Leyenda:</strong>
+                    <span class="badge bg-danger me-2">●</span> Recursos de ayuda
+                    <span class="badge bg-warning ms-3 me-2">●</span> Denuncias (ubicación aproximada)
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="alert alert-warning">
+                    <i class="fas fa-shield-alt me-2"></i>
+                    Las ubicaciones son aproximadas para proteger la privacidad.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Inicializar mapa
+    var map = L.map('map').setView([-16.493675, -68.194214], 13);
+    
+    // Capa base
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap'
+    }).addTo(map);
+    
+    // Recursos
+    var recursos = {{ recursos|tojson|safe }};
+    recursos.forEach(function(r) {
+        if (r.latitud && r.longitud) {
+            var color = '#dc3545';
+            L.circleMarker([r.latitud, r.longitud], {
+                radius: 10,
+                color: color,
+                fillColor: color,
+                fillOpacity: 0.7
+            }).addTo(map)
+            .bindPopup(`
+                <strong>${r.nombre}</strong><br>
+                ${r.descripcion || ''}<br>
+                <i class="fas fa-phone"></i> ${r.telefono || 'Sin teléfono'}<br>
+                <i class="fas fa-map-marker-alt"></i> ${r.direccion || 'Sin dirección'}
+            `);
+        }
+    });
+    
+    // Denuncias (solo ubicaciones aproximadas)
+    var denuncias = {{ denuncias|tojson|safe }};
+    denuncias.forEach(function(d) {
+        if (d.latitud && d.longitud) {
+            L.circleMarker([d.latitud, d.longitud], {
+                radius: 6,
+                color: '#ffc107',
+                fillColor: '#ffc107',
+                fillOpacity: 0.5
+            }).addTo(map)
+            .bindPopup(`
+                <strong>Denuncia</strong><br>
+                Tipo: ${d.tipo_incidente.replace('_', ' ').toUpperCase()}<br>
+                <small class="text-muted">Ubicación aproximada</small>
+            `);
+        }
+    });
+});
+</script>
+{% endblock %}

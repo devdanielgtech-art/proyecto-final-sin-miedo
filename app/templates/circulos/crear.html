@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Crear Círculo - Sin Miedo{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-8">
+        <div class="card shadow-lg border-0">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Crear Círculo de Apoyo</h4>
+                <small>Los círculos son grupos de confianza para apoyarse mutuamente</small>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Nombre del Círculo *</label>
+                        <input type="text" class="form-control" name="nombre" required 
+                               placeholder="Ej: Vecinos Villa Adela">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Descripción</label>
+                        <textarea class="form-control" name="descripcion" rows="3"
+                                  placeholder="Describe el propósito del círculo..."></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Zona</label>
+                        <input type="text" class="form-control" name="zona" 
+                               placeholder="Ej: Villa Adela, Distrito 8, El Alto">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Nivel de Confianza</label>
+                        <select class="form-select" name="nivel_confianza">
+                            <option value="bajo">Bajo - Conocidos ocasionales</option>
+                            <option value="medio" selected>Medio - Vecinos de confianza</option>
+                            <option value="alto">Alto - Personas de mucha confianza</option>
+                        </select>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>¿Cómo funciona?</strong><br>
+                        Al crear un círculo, recibirás un <strong>código único</strong> que podrás compartir con personas de confianza.
+                        Tú serás el <strong>coordinador</strong> del círculo.
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100 py-2">
+                        <i class="fas fa-check me-2"></i>Crear Círculo
+                    </button>
+                    
+                    <a href="{{ url_for('circulos.index') }}" class="btn btn-secondary w-100 mt-2">
+                        <i class="fas fa-arrow-left me-2"></i>Cancelar
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Nuevo Post - Foro Sin Miedo{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-8">
+        <div class="card shadow-lg border-0">
+            <div class="card-header bg-info text-white">
+                <h4 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Crear Nueva Publicación</h4>
+                <small>Comparte tu experiencia de forma segura</small>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="fas fa-shield-alt me-2"></i>
+                    Este es un espacio seguro. Las publicaciones inapropiadas serán moderadas.
+                </div>
+                
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Título</label>
+                        <input type="text" class="form-control" name="titulo" required 
+                               placeholder="Escribe un título para tu publicación">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Contenido</label>
+                        <textarea class="form-control" name="contenido" rows="6" required
+                                  placeholder="Comparte tu experiencia, consejos o reflexiones..."></textarea>
+                    </div>
+                    
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" name="es_anonimo" id="anonimo" checked>
+                        <label class="form-check-label" for="anonimo">
+                            <i class="fas fa-user-secret me-1"></i>
+                            Publicar de forma anónima (recomendado)
+                        </label>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-info w-100 py-2">
+                        <i class="fas fa-paper-plane me-2"></i>Publicar
+                    </button>
+                    
+                    <a href="{{ url_for('foro.index') }}" class="btn btn-secondary w-100 mt-2">
+                        <i class="fas fa-arrow-left me-2"></i>Volver al Foro
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

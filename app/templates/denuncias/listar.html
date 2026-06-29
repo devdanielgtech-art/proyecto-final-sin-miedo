@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Mis Denuncias - Sin Miedo{% endblock %}
+
+{% block content %}
+<div class="card shadow-lg border-0">
+    <div class="card-header bg-dark text-white">
+        <h4 class="mb-0"><i class="fas fa-list me-2"></i>Mis Denuncias</h4>
+    </div>
+    <div class="card-body">
+        {% if denuncias %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Tipo</th>
+                            <th>Urgencia</th>
+                            <th>Riesgo</th>
+                            <th>Estado</th>
+                            <th>Fecha</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for d in denuncias %}
+                        <tr>
+                            <td><strong>{{ d.codigo_seguimiento }}</strong></td>
+                            <td>{{ d.tipo_incidente|replace('_', ' ')|title }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'danger' if d.nivel_urgencia == 'critico' else 'warning' if d.nivel_urgencia == 'alto' else 'info' }}">
+                                    {{ d.nivel_urgencia|upper }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge bg-{{ 'danger' if d.riesgo_evaluado == 'RIESGO ALTO' else 'warning' if d.riesgo_evaluado == 'RIESGO MEDIO' else 'success' }}">
+                                    {{ d.riesgo_evaluado or '-' }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge bg-{{ 'warning' if d.estado == 'pendiente' else 'info' if d.estado == 'en_proceso' else 'success' }}">
+                                    {{ d.estado|replace('_', ' ')|title }}
+                                </span>
+                            </td>
+                            <td>{{ d.fecha_denuncia.strftime('%d/%m/%Y') }}</td>
+                            <td>
+                                <a href="{{ url_for('denuncias.seguimiento', codigo=d.codigo_seguimiento) }}" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-4">
+                <i class="fas fa-inbox text-muted fa-4x mb-3"></i>
+                <h5>No tienes denuncias registradas</h5>
+                <a href="{{ url_for('denuncias.nueva') }}" class="btn btn-danger">
+                    <i class="fas fa-plus me-2"></i>Crear Denuncia
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

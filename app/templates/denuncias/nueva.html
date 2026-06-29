@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Nueva Denuncia - Sin Miedo{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-lg-8">
+        <div class="card shadow-lg border-0">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Denuncia Anónima</h4>
+                <small>Tu identidad está protegida. Esta información es confidencial.</small>
+            </div>
+            <div class="card-body">
+                <!-- Asesor IA -->
+                <div class="alert alert-info border-0 shadow-sm" id="ia-consejos">
+                    <div class="d-flex align-items-start">
+                        <i class="fas fa-robot fa-2x text-primary me-3"></i>
+                        <div>
+                            <h6 class="mb-1">Asesor Sin Miedo</h6>
+                            <p class="mb-0 small" id="mensaje-ia">Selecciona el tipo de incidente para recibir consejos.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <form method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Tipo de Incidente</label>
+                            <select class="form-select" name="tipo_incidente" id="tipo_incidente" required>
+                                <option value="violencia_fisica">Violencia Física</option>
+                                <option value="violencia_psicologica">Violencia Psicológica</option>
+                                <option value="violencia_economica">Violencia Económica</option>
+                                <option value="violencia_sexual">Violencia Sexual</option>
+                                <option value="acoso">Acoso</option>
+                                <option value="abandono">Abandono</option>
+                                <option value="trata">Trata de Personas</option>
+                                <option value="violencia_digital">Violencia Digital</option>
+                                <option value="bullying">Bullying</option>
+                                <option value="discriminacion">Discriminación</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Fecha del Incidente</label>
+                            <input type="date" class="form-control" name="fecha_incidente">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Descripción</label>
+                        <textarea class="form-control" name="descripcion" id="descripcion" rows="5" 
+                                  placeholder="Describe lo sucedido con detalle..." required></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Ubicación</label>
+                        <input type="text" class="form-control" name="ubicacion" 
+                               placeholder="Ej: Villa Adela, Distrito 8, El Alto">
+                    </div>
+                    
+                    <!-- Evaluación de Riesgo -->
+                    <div class="card bg-light mb-3">
+                        <div class="card-header">
+                            <h6><i class="fas fa-exclamation-triangle text-warning me-2"></i>Evaluación de Riesgo</h6>
+                            <small>Responde estas preguntas para evaluar tu situación</small>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-check mb-2">
+                                <input type="checkbox" class="form-check-input" name="amenaza" id="amenaza">
+                                <label class="form-check-label" for="amenaza">¿Te ha amenazado?</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input type="checkbox" class="form-check-input" name="control" id="control">
+                                <label class="form-check-label" for="control">¿Controla tu dinero o tus decisiones?</label>
+                            </div>
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" name="miedo" id="miedo">
+                                <label class="form-check-label" for="miedo">¿Tienes miedo por tu seguridad?</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Evidencia (opcional)</label>
+                        <input type="file" class="form-control" name="evidencia" accept="image/*,video/*,audio/*,.pdf,.doc,.docx">
+                        <small class="text-muted">Formatos: PNG, JPG, MP4, MP3, PDF, DOC</small>
+                    </div>
+                    
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" name="es_anonima" id="anonima" checked>
+                        <label class="form-check-label" for="anonima">
+                            <i class="fas fa-user-secret me-1"></i>Denuncia Anónima (recomendado)
+                        </label>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-danger w-100 py-2">
+                        <i class="fas fa-paper-plane me-2"></i>Enviar Denuncia
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const tipo = document.getElementById('tipo_incidente');
+    const descripcion = document.getElementById('descripcion');
+    const mensajeIA = document.getElementById('mensaje-ia');
+    
+    function fetchConsejos() {
+        mensajeIA.textContent = 'Analizando...';
+        
+        fetch('{{ url_for("denuncias.api_consejos") }}', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                tipo_incidente: tipo.value,
+                descripcion: descripcion.value
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            const c = data.consejos;
+            mensajeIA.innerHTML = `
+                <strong>Urgencia: ${data.nivel_urgencia.toUpperCase()}</strong><br>
+                <span class="text-danger">${c.emergencia ? c.emergencia.join(' | ') : ''}</span><br>
+                <span class="text-success">${c.apoyo ? c.apoyo.join(' | ') : ''}</span><br>
+                <em>"${c.frase || 'No estas solo'}"</em>
+            `;
+        })
+        .catch(() => mensajeIA.textContent = 'Continúa con tu denuncia.');
+    }
+    
+    tipo.addEventListener('change', fetchConsejos);
+    descripcion.addEventListener('input', fetchConsejos);
+});
+</script>
+{% endblock %}

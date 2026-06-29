@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Recursos de Ayuda - Sin Miedo{% endblock %}
+
+{% block content %}
+<div class="card shadow-lg border-0">
+    <div class="card-header bg-danger text-white">
+        <h4 class="mb-0"><i class="fas fa-hand-holding-heart me-2"></i>Recursos de Ayuda</h4>
+        <small>Instituciones y líneas de apoyo para situaciones de emergencia</small>
+    </div>
+    <div class="card-body">
+        <div class="row g-4">
+            <!-- Emergencias -->
+            <div class="col-md-4">
+                <div class="card h-100 border-danger shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="fas fa-phone-alt text-danger fa-3x mb-3"></i>
+                        <h5>Emergencias</h5>
+                        <ul class="list-unstyled">
+                            <li><strong>911</strong> - Emergencias</li>
+                            <li><strong>110</strong> - Policía Nacional</li>
+                            <li><strong>2-812345</strong> - SLIM El Alto</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Apoyo Psicológico -->
+            <div class="col-md-4">
+                <div class="card h-100 border-warning shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="fas fa-brain text-warning fa-3x mb-3"></i>
+                        <h5>Apoyo Psicológico</h5>
+                        <ul class="list-unstyled">
+                            <li><strong>800-123-456</strong> - Línea de Apoyo</li>
+                            <li><strong>Centro de Salud Mental</strong></li>
+                            <li><strong>Grupos de Apoyo</strong></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Asesoría Legal -->
+            <div class="col-md-4">
+                <div class="card h-100 border-info shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="fas fa-gavel text-info fa-3x mb-3"></i>
+                        <h5>Asesoría Legal</h5>
+                        <ul class="list-unstyled">
+                            <li><strong>Defensoría del Pueblo</strong></li>
+                            <li><strong>Fiscalía Especializada</strong></li>
+                            <li><strong>SLIM</strong></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Refugios -->
+            <div class="col-md-4">
+                <div class="card h-100 border-success shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="fas fa-home text-success fa-3x mb-3"></i>
+                        <h5>Refugios y Albergues</h5>
+                        <ul class="list-unstyled">
+                            <li><strong>Casa de Acogida</strong> - El Alto</li>
+                            <li><strong>Refugio Temporal</strong> - Central</li>
+                            <li><strong>Hogar de Protección</strong></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Líneas de Apoyo -->
+            <div class="col-md-4">
+                <div class="card h-100 border-primary shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="fas fa-phone-volume text-primary fa-3x mb-3"></i>
+                        <h5>Líneas de Apoyo</h5>
+                        <ul class="list-unstyled">
+                            <li><strong>800-111-222</strong> - Violencia Sexual</li>
+                            <li><strong>800-333-444</strong> - Contra el Acoso</li>
+                            <li><strong>800-444-555</strong> - Contra la Trata</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recursos Digitales -->
+            <div class="col-md-4">
+                <div class="card h-100 border-secondary shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="fas fa-laptop text-secondary fa-3x mb-3"></i>
+                        <h5>Recursos Digitales</h5>
+                        <ul class="list-unstyled">
+                            <li><strong>Guía de Seguridad Digital</strong></li>
+                            <li><strong>App Sin Miedo</strong></li>
+                            <li><strong>Chat de Apoyo</strong></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="alert alert-info mt-4">
+            <i class="fas fa-info-circle me-2"></i>
+            <strong>Recuerda:</strong> Si estás en peligro inmediato, llama al 911. Tu seguridad es lo más importante.
+        </div>
+    </div>
+</div>
+{% endblock %}

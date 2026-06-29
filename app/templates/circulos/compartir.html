@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}Compartir Círculo - Sin Miedo{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card shadow-lg border-0">
+            <div class="card-header bg-success text-white text-center py-3">
+                <i class="fas fa-share-alt fa-3x mb-2"></i>
+                <h4 class="mb-0">Compartir Círculo</h4>
+                <small>{{ circulo.nombre }}</small>
+            </div>
+            <div class="card-body text-center">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Comparte este código con personas de confianza para que se unan al círculo
+                </div>
+                
+                <div class="display-6 mb-3">
+                    <span class="badge bg-dark p-3 fs-1">{{ circulo.codigo_acceso }}</span>
+                </div>
+                
+                <div class="row g-2 mt-3">
+                    <div class="col-6">
+                        <button class="btn btn-outline-primary w-100" onclick="copiarCodigo()">
+                            <i class="fas fa-copy me-2"></i>Copiar Código
+                        </button>
+                    </div>
+                    <div class="col-6">
+                        <button class="btn btn-outline-success w-100" onclick="compartirWhatsApp()">
+                            <i class="fab fa-whatsapp me-2"></i>WhatsApp
+                        </button>
+                    </div>
+                    <div class="col-6">
+                        <button class="btn btn-outline-info w-100" onclick="compartirMensaje()">
+                            <i class="fas fa-envelope me-2"></i>Mensaje
+                        </button>
+                    </div>
+                    <div class="col-6">
+                        <button class="btn btn-outline-secondary w-100" onclick="generarQR()">
+                            <i class="fas fa-qrcode me-2"></i>Generar QR
+                        </button>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="text-start">
+                    <h6><i class="fas fa-users me-2"></i>Información del Círculo</h6>
+                    <p><strong>Nombre:</strong> {{ circulo.nombre }}</p>
+                    <p><strong>Zona:</strong> {{ circulo.zona or 'No especificada' }}</p>
+                    <p><strong>Confianza:</strong> 
+                        <span class="badge bg-{{ 'success' if circulo.nivel_confianza == 'alto' else 'warning' if circulo.nivel_confianza == 'medio' else 'info' }}">
+                            {{ circulo.nivel_confianza|upper }}
+                        </span>
+                    </p>
+                    <p><strong>Miembros:</strong> {{ circulo.miembros|selectattr('activo')|list|length }}</p>
+                </div>
+                
+                <div class="alert alert-warning mt-3">
+                    <i class="fas fa-shield-alt me-2"></i>
+                    <strong>Seguridad:</strong> Solo comparte este código con personas de confianza.
+                </div>
+                
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('circulos.index') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Volver a Círculos
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="qr-container" class="row justify-content-center mt-3" style="display:none;">
+    <div class="col-md-6">
+        <div class="card shadow-lg border-0">
+            <div class="card-header bg-dark text-white text-center">
+                <h5 class="mb-0"><i class="fas fa-qrcode me-2"></i>Código QR</h5>
+            </div>
+            <div class="card-body text-center" id="qr-code">
+                <p class="text-muted">Código: {{ circulo.codigo_acceso }}</p>
+                <img id="qr-imagen" src="" alt="Código QR" style="max-width: 200px;">
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function copiarCodigo() {
+    const codigo = '{{ circulo.codigo_acceso }}';
+    navigator.clipboard.writeText(codigo).then(() => {
+        alert('Código copiado: ' + codigo);
+    }).catch(() => {
+        alert('Código: ' + codigo);
+    });
+}
+
+function compartirWhatsApp() {
+    const codigo = '{{ circulo.codigo_acceso }}';
+    const mensaje = encodeURIComponent('Únete a mi círculo de apoyo en Sin Miedo\nCódigo: ' + codigo + '\nCírculo: {{ circulo.nombre }}');
+    window.open('https://wa.me/?text=' + mensaje, '_blank');
+}
+
+function compartirMensaje() {
+    const codigo = '{{ circulo.codigo_acceso }}';
+    const mensaje = 'Únete a mi círculo de apoyo en Sin Miedo\nCódigo: ' + codigo + '\nCírculo: {{ circulo.nombre }}';
+    
+    if (navigator.share) {
+        navigator.share({
+            title: 'Compartir Círculo Sin Miedo',
+            text: mensaje
+        }).catch(() => {});
+    } else {
+        copiarCodigo();
+        alert('Código copiado. Compártelo con tus contactos.');
+    }
+}
+
+function generarQR() {
+    const container = document.getElementById('qr-container');
+    const img = document.getElementById('qr-imagen');
+    
+    if (container.style.display === 'none') {
+        const codigo = '{{ circulo.codigo_acceso }}';
+        // Usar API de QR
+        img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=Codigo:' + codigo + '|Circulo:{{ circulo.nombre }}';
+        container.style.display = 'flex';
+    } else {
+        container.style.display = 'none';
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}Sin Miedo - Seguridad Ciudadana El Alto{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card bg-danger text-white shadow-lg border-0">
+            <div class="card-body p-5" style="background: linear-gradient(135deg, #dc3545, #8b0000);">
+                <h1 class="display-3 fw-bold">SIN MIEDO</h1>
+                <p class="lead">Red de Denuncia Anónima y Apoyo Comunitario</p>
+                <p>El Alto - La Paz</p>
+                
+                <div class="row g-3 mt-3">
+                    <div class="col-md-4">
+                        <a href="{{ url_for('denuncias.nueva') }}" class="btn btn-light btn-lg w-100">
+                            <i class="fas fa-exclamation-triangle me-2"></i>Denunciar
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="#" class="btn btn-warning btn-lg w-100" data-bs-toggle="modal" data-bs-target="#emergenciaModal">
+                            <i class="fas fa-phone-alt me-2"></i>Ayuda Ahora
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{{ url_for('recursos.index') }}" class="btn btn-outline-light btn-lg w-100">
+                            <i class="fas fa-hand-holding-heart me-2"></i>Recursos
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="row g-3">
+            <div class="col-12">
+                <div class="card bg-primary text-white text-center p-3">
+                    <h2>{{ total_denuncias }}</h2>
+                    <p>Denuncias Registradas</p>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="card bg-success text-white text-center p-3">
+                    <h3>{{ total_circulos }}</h3>
+                    <p>Círculos</p>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="card bg-info text-white text-center p-3">
+                    <h3>{{ total_recursos }}</h3>
+                    <p>Recursos</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Estadísticas por tipo -->
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-dark text-white">
+                <h5>Tipos de Violencia</h5>
+            </div>
+            <div class="card-body">
+                {% if tipos %}
+                    {% for tipo, count in tipos.items() %}
+                    <div class="mb-2">
+                        <span>{{ tipo|replace('_', ' ')|title }}</span>
+                        <div class="progress">
+                            <div class="progress-bar bg-danger" style="width: {{ (count / total_denuncias * 100) if total_denuncias > 0 else 0 }}%">
+                                {{ count }}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No hay datos disponibles</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-dark text-white">
+                <h5>Últimas Denuncias</h5>
+            </div>
+            <div class="card-body">
+                {% if ultimas %}
+                    {% for d in ultimas %}
+                    <div class="border-bottom py-2">
+                        <span class="badge bg-{{ 'danger' if d.nivel_urgencia == 'critico' else 'warning' if d.nivel_urgencia == 'alto' else 'info' }}">
+                            {{ d.nivel_urgencia|upper }}
+                        </span>
+                        <strong>{{ d.tipo_incidente|replace('_', ' ')|title }}</strong>
+                        <small class="text-muted float-end">{{ d.fecha_denuncia.strftime('%d/%m/%Y') }}</small>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No hay denuncias registradas</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Noticias -->
+{% if noticias %}
+<div class="card mt-4 shadow">
+    <div class="card-header bg-dark text-white">
+        <h5>Noticias y Prevención</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            {% for n in noticias %}
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h6>{{ n.titulo }}</h6>
+                        <p class="small text-muted">{{ n.contenido[:100] }}...</p>
+                        <small>{{ n.fecha.strftime('%d/%m/%Y') }}</small>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Modal Emergencia -->
+<div class="modal fade" id="emergenciaModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title"><i class="fas fa-exclamation-triangle me-2"></i>¿Necesitas Ayuda?</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="list-group">
+                    <a href="tel:911" class="list-group-item list-group-item-action">
+                        <i class="fas fa-phone text-danger me-2"></i>911 - Emergencias
+                    </a>
+                    <a href="tel:110" class="list-group-item list-group-item-action">
+                        <i class="fas fa-shield-alt text-danger me-2"></i>110 - Policía Nacional
+                    </a>
+                    <a href="tel:2-812345" class="list-group-item list-group-item-action">
+                        <i class="fas fa-gavel text-danger me-2"></i>SLIM El Alto - 2-812345
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action">
+                        <i class="fas fa-robot text-primary me-2"></i>Asistente IA - Orientación
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Botón flotante de emergencia -->
+<a href="#" class="btn btn-danger btn-lg rounded-circle position-fixed bottom-0 end-0 m-4 shadow" 
+   style="width: 70px; height: 70px; z-index: 1000;" data-bs-toggle="modal" data-bs-target="#emergenciaModal">
+    <i class="fas fa-shield-alt fa-2x"></i>
+</a>
+{% endblock %}

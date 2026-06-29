@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Detalle Círculo - Sin Miedo{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-lg border-0">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-users me-2"></i>{{ circulo.nombre }}</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-info-circle me-2"></i>Información</h6>
+                        <p><strong>Descripción:</strong> {{ circulo.descripcion or 'Sin descripción' }}</p>
+                        <p><strong>Zona:</strong> {{ circulo.zona or 'No especificada' }}</p>
+                        <p><strong>Código:</strong> <code>{{ circulo.codigo_acceso }}</code></p>
+                        <p><strong>Confianza:</strong> 
+                            <span class="badge bg-{{ 'success' if circulo.nivel_confianza == 'alto' else 'warning' if circulo.nivel_confianza == 'medio' else 'info' }}">
+                                {{ circulo.nivel_confianza|upper }}
+                            </span>
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-user-friends me-2"></i>Miembros ({{ miembros|length }})</h6>
+                        <ul class="list-group">
+                            {% for m in miembros %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                {% if m.user_id == circulo.creador_id %}
+                                    <span><i class="fas fa-crown text-warning me-1"></i> {{ m.usuario.username }}</span>
+                                    <span class="badge bg-success">Coordinador</span>
+                                {% else %}
+                                    <span>{{ m.usuario.username }}</span>
+                                    <span class="badge bg-info">{{ m.rol }}</span>
+                                {% endif %}
+                            </li>
+                            {% else %}
+                            <li class="list-group-item text-muted">No hay miembros</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('circulos.compartir', id=circulo.id) }}" class="btn btn-success">
+                        <i class="fas fa-share-alt me-2"></i>Compartir
+                    </a>
+                    {% if es_miembro.rol == 'coordinador' %}
+                    <a href="#" class="btn btn-warning" onclick="alert('Próximamente: Editar círculo')">
+                        <i class="fas fa-edit me-2"></i>Editar
+                    </a>
+                    {% endif %}
+                    <a href="{{ url_for('circulos.index') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Volver
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
